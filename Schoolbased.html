@@ -1,1 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RonaldFxAcademy - School Management System</title>
+<style>
+/* ===== Base ===== */
+:root{--blue:#0b46d9;--navy:#081b5c;--bg:#f3f6fd;--text:#101a3a;--muted:#667090;--card:#fff;--line:#e5e9f4;--green:#14a44d;--red:#dc3545;--orange:#ef7d15;--purple:#7132e0;--shadow:0 6px 20px rgba(20,40,110,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
+/* ===== Layout ===== */
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:240px;background:linear-gradient(180deg,var(--navy),#06113a);color:#fff;padding:18px 12px;overflow-y:auto;z-index:30;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;padding:0 8px 18px}
+.brand svg.i{width:30px;height:30px}
+.sidebar button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:10px;color:#c7d1f5;text-align:left;margin-bottom:3px}
+.sidebar button.active,.sidebar button:hover{background:var(--blue);color:#fff}
+.wrap{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,var(--blue),#0a2f9e);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.topbar h1{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu{display:none;color:#fff}
+.mbrand{display:none;flex:1;align-items:center;gap:8px;font-size:19px;font-weight:800}
+.profile{display:flex;align-items:center;gap:8px;color:#fff;text-align:left}
+.avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;border:2px solid #b9caff}
+.profile small{display:block;opacity:.8}
+main{padding:20px;flex:1;width:100%;max-width:1200px;margin:0 auto}
+.overlay{display:none;position:fixed;inset:0;background:rgba(5,12,40,.5);z-index:25}
+
+/* ===== Dashboard ===== */
+.hero{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(100deg,#fff 30%,#cfe2ff);box-shadow:var(--shadow);min-height:230px;display:flex;align-items:center;padding:24px;margin-bottom:16px}
+.hero .art{position:absolute;right:0;bottom:0;height:100%;width:55%}
+.hero div{position:relative;max-width:55%}
+.hero h2{font-size:34px;line-height:1.12;margin-bottom:10px}
+.hero h2 span{color:var(--blue);display:block}
+.hero p{color:#34406a;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:center;width:100%}
+.stat svg.i{width:36px;height:36px}
+.stat strong{display:block;font-size:27px}
+.stat .label{color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick button{border-radius:14px;padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.quick svg.i{width:30px;height:30px}
+.c-blue{color:var(--blue)}.c-green{color:var(--green)}.c-purple{color:var(--purple)}.c-orange{color:var(--orange)}
+.quick .c-blue{background:#e6eeff}.quick .c-green{background:#e2f6e9}.quick .c-purple{background:#eee6fd}.quick .c-orange{background:#fdeee0}
+.act{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.act:last-child{border:0}
+.act p{flex:1}
+.act small{color:var(--muted);white-space:nowrap}
+
+/* ===== Components ===== */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head h3{display:flex;align-items:center;gap:8px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:#fff;padding:9px 15px;border-radius:10px;font-weight:600}
+.btn.light{background:#e8eefc;color:var(--blue)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:5px 10px;font-size:12px;margin:2px}
+.link{color:var(--blue);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools>*{flex:1 1 150px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cdd4e8;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bb5ff;border-color:var(--blue)}
+label{display:block;font-weight:600;font-size:13px}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#eef2fc;font-size:12px;text-transform:uppercase;color:#46507a}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;background:#e8eefc;color:var(--blue);font-weight:700;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.course{border:1px solid var(--line);border-radius:14px;padding:14px}
+.course h4{margin:6px 0}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.att{display:flex;gap:4px}
+.att button{width:36px;height:34px;border-radius:8px;border:1px solid #cdd4e8;font-weight:700}
+.att button.on-P{background:var(--green);color:#fff}.att button.on-A{background:var(--red);color:#fff}.att button.on-L{background:var(--orange);color:#fff}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.day h4{background:var(--blue);color:#fff;border-radius:10px;padding:7px;text-align:center;margin-bottom:8px}
+.lesson{background:#eef3ff;border-left:4px solid var(--blue);border-radius:8px;padding:8px;margin-bottom:8px}
+footer{background:linear-gradient(180deg,var(--navy),#06113a);color:#fff;text-align:center;padding:20px}
+footer .brand{justify-content:center;padding:0 0 4px}
+footer button{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--navy);font-weight:800;margin:10px 6px 0}
+
+/* ===== Modal & toast ===== */
+.modal{display:none;position:fixed;inset:0;background:rgba(5,12,40,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+.toasts{position:fixed;right:14px;bottom:14px;left:14px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.toast{background:var(--green);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);font-weight:600}
+.toast.error{background:var(--red)}
+.print-head{display:none}
+
+/* ===== Responsive ===== */
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%)}
+ body.open .sidebar{transform:none}
+ body.open .overlay{display:block}
+ .wrap{margin-left:0}
+ .menu{display:block}
+ .mbrand{display:flex}
+ .topbar h1{display:none}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .week{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ main{padding:12px}
+ .topbar{padding:10px 12px}
+ .profile span{display:none}
+ .hero{padding:18px;min-height:220px}
+ .hero{align-items:flex-start;padding-bottom:100px}
+ .hero .art{width:60%;height:130px}
+ .hero div{max-width:100%}
+ .hero h2{font-size:28px}
+ .quick{grid-template-columns:repeat(4,1fr);gap:6px}
+ .quick button{font-size:11px;padding:12px 2px}
+ .att button{width:32px}
+ .att{gap:3px}
+ td:has(.att),td:has(.att)~td,td:has(+td .att){white-space:normal;padding-left:5px;padding-right:5px}
+ .fields{grid-template-columns:1fr}
+}
+
+/* ===== Print ===== */
+@media print{
+ .sidebar,.topbar,footer,.toasts,.overlay,.modal,.no-print{display:none!important}
+ .wrap{margin:0}
+ body{background:#fff;font-size:11px}
+ main{padding:0;max-width:none}
+ .card{box-shadow:none;padding:0}
+ .table{overflow:visible}
+ th,td{white-space:normal;padding:5px}
+ .print-head{display:block;text-align:center;margin-bottom:12px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" aria-label="Main menu">
+  <div class="brand" id="sideBrand"></div>
+  <nav id="nav"></nav>
+</aside>
+<div class="overlay" data-act="closeMenu"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <button class="menu" data-act="menu" aria-label="Open menu" id="menuBtn"></button>
+    <div class="mbrand" id="topBrand"></div>
+    <h1 id="title">Dashboard</h1>
+    <button class="profile" data-act="go" data-id="settings" aria-label="Profile">
+      <div class="avatar" id="avatar"></div>
+      <span><b id="uName"></b><small id="uRole"></small></span>
+    </button>
+  </header>
+  <main id="view"></main>
+  <footer id="footer"></footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ================= Icons ================= */
+const P = {
+  cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
+  home:'M3 11l9-8 9 8M5 10v10h14V10',
+  users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M16 3a4 4 0 010 8M18 15c3 1 4 3 4 6',
+  teacher:'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-9 16-9 16 0',
+  book:'M12 6C9 3 4 4 3 5v14c3-2 7-1 9 1 2-2 6-3 9-1V5c-1-1-6-2-9 1zM12 6v14',
+  check:'M4 12l5 5L20 6',
+  cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  exam:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
+  chart:'M4 21V11M12 21V4M20 21v-7',
+  gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  bell:'M6 17V10a6 6 0 0112 0v7l2 2H4zM10 22h4',
+  bolt:'M13 2L4 14h7l-1 8 9-12h-7z',
+  plus:'M12 5v14M5 12h14',
+  menu:'M3 6h18M3 12h18M3 18h18'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ================= Constants ================= */
+const KEY = 'edumanage_v1';
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const CLASSES = [1,2,3,4,5,6,7,8].map(n => 'Grade ' + n);
+const PAGES = [['dashboard','Dashboard','home'],['students','Students','users'],['teachers','Teachers','teacher'],['courses','Courses','book'],['attendance','Attendance','check'],['timetable','Timetable','cal'],['exams','Examinations','exam'],['reports','Reports','chart'],['settings','Settings','gear']];
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const isoDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const find = (list, id) => db[list].find(x => x.id === id);
+const nameOf = (list, id) => find(list, id)?.name || 'Unassigned';
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const grade = m => m >= 80 ? 'A' : m >= 70 ? 'B' : m >= 60 ? 'C' : m >= 50 ? 'D' : 'E';
+const byName = (a, b) => a.name.localeCompare(b.name);
+const opts = (items, sel) => items.map(i => {
+  const [v, t] = Array.isArray(i) ? i : [i, i];
+  return `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(t)}</option>`;
+}).join('');
+const table = (heads, rows, empty = 'No records found.') => rows.length
+  ? `<div class="table"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  : `<p class="empty">${empty}</p>`;
+const btn = (label, act, id = '', cls = '') => `<button type="button" class="btn ${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+const rowBtns = (type, id) => `<span class="no-print">${btn('Edit','edit',type+':'+id,'light sm')}${btn('Delete','del',type+':'+id,'red sm')}</span>`;
+const card = (title, body, action = '', ic = '') => `<section class="card"><div class="head"><h3>${ic ? icon(ic) : ''}${title}</h3>${action}</div>${body}</section>`;
+
+/* ================= Sample data ================= */
+function seed() {
+  const first = ['Emma','Brian','Amina','David','Faith','Kevin','Grace','Samuel','Mercy','Daniel','Joy','Peter','Sharon','John','Esther','Mark','Lilian','Victor','Naomi','Ian'];
+  const male = ['Brian','David','Kevin','Samuel','Daniel','Peter','John','Mark','Victor','Ian'];
+  const last = ['Wilson','Otieno','Wanjiku','Mwangi','Achieng','Kiptoo','Njeri','Mutua','Hassan','Kamau','Chebet','Omondi','Barasa'];
+  const phone = n => '0700 000 ' + String(n).padStart(3, '0');
+  const students = Array.from({length:250}, (_, i) => {
+    const f = first[i % 20], g = i % 8;
+    return {id:'s'+i, reg:'EDU' + String(i+1).padStart(4,'0'), name:f + ' ' + last[(i + Math.floor(i/20)) % 13], gender:male.includes(f) ? 'Male' : 'Female', age:6+g, cls:CLASSES[g], phone:phone(i), guardian:'Parent of ' + f, gphone:phone(i+300)};
+  });
+  const subjects = ['Mathematics','English','Kiswahili','Science','Social Studies','Religious Education','Agriculture','Creative Arts','Web Development','Computer Studies','Physical Education','Music'];
+  const teachers = subjects.map((s, i) => ({id:'t'+i, name:['Alice','James','Rose','Paul','Ann','George','Ruth','Moses','Jane','Eric','Susan','Felix'][i] + ' ' + last[(i+3) % 13], email:`teacher${i+1}@example.com`, phone:phone(600+i), qualification:'B.Ed'}));
+  const courses = Array.from({length:24}, (_, i) => ({id:'c'+i, code:'SUB' + String(i+1).padStart(2,'0'), name:subjects[i % 12] + (i < 12 ? '' : ' (Advanced)'), teacherId:'t'+(i % 12), description:'Core lessons and assessments.'}));
+  const attendance = {};
+  const d = new Date();
+  let made = 0;
+  while (made < 5) {
+    if (d.getDay() % 6) {
+      const day = attendance[isoDate(d)] = {};
+      students.forEach((s, i) => day[s.id] = (i + made) % 50 === 0 ? 'A' : (i + made) % 23 === 0 ? 'L' : 'P');
+      made++;
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  const timetable = [];
+  DAYS.forEach((day, i) => [['08:00','08:40'],['08:45','09:25'],['09:45','10:25']].forEach((t, j) => {
+    const c = courses[(i*3 + j) % 12];
+    timetable.push({id:uid(), cls:'Grade 7', day, start:t[0], end:t[1], courseId:c.id, teacherId:c.teacherId});
+  }));
+  const results = [];
+  students.filter(s => s.cls === 'Grade 7').slice(0, 10).forEach((s, i) => [0,1,3].forEach(c =>
+    results.push({id:uid(), studentId:s.id, courseId:'c'+c, exam:'Term 3 End Term', marks:45 + (i*13 + c*7) % 52})));
+  const now = Date.now();
+  return {
+    students, teachers, courses, attendance, timetable, results,
+    activities:[
+      {text:'New student enrolled: Emma Wilson', icon:'users', time:now - 12e4},
+      {text:'Assignment submitted: Math Quiz', icon:'check', time:now - 9e5},
+      {text:'Course updated: Web Development', icon:'book', time:now - 36e5}
+    ],
+    settings:{school:'RonaldFxjunior Academy', motto:'Learn • Grow • Succeed', phone:'0700 000 000', email:'info@example.com', address:'Nairobi, Kenya', userName:'Teacher', role:'Administrator', pageSize:15, passMark:50, facebook:'', twitter:'', linkedin:'', youtube:''}
+  };
+}
+
+/* ================= Storage ================= */
+const validData = d => d && d.settings && d.attendance && ['students','teachers','courses','timetable','results','activities'].every(k => Array.isArray(d[k]));
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (validData(d)) return d; } catch (e) {}
+  return null;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { toast('Could not save: browser storage is blocked or full.', true); return false; }
+}
+let db = load() || seed();
+
+/* ================= UI state ================= */
+const ui = {page:'dashboard', q:'', cls:'', pageNo:1, date:isoDate(), attCls:'Grade 7', draft:{}, ttCls:'Grade 7', exam:'', report:'students', rCls:'', from:'', to:''};
+
+function toast(msg, error) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (error ? ' error' : '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function log(text, ic) {
+  db.activities.unshift({text, icon:ic, time:Date.now()});
+  db.activities.length = Math.min(db.activities.length, 40);
+}
+function ago(t) {
+  const m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m/60) + 'h ago' : Math.floor(m/1440) + 'd ago';
+}
+const actList = list => list.length ? list.map(a => `<div class="act"><span class="c-blue">${icon(a.icon)}</span><p>${esc(a.text)}</p><small>${ago(a.time)}</small></div>`).join('') : '<p class="empty">No activity yet.</p>';
+
+/* Attendance totals over a set of dates and students */
+function tally(dates, ids) {
+  const r = {P:0, A:0, L:0, total:0};
+  dates.forEach(d => Object.entries(db.attendance[d] || {}).forEach(([id, s]) => {
+    if (!ids || ids.has(id)) { r[s]++; r.total++; }
+  }));
+  r.rate = pct(r.P + r.L, r.total);
+  return r;
+}
+
+/* Result summaries with total, average, grade and class position */
+function summaries(exam, cls) {
+  const map = {};
+  db.results.filter(r => r.exam === exam).forEach(r => {
+    const s = find('students', r.studentId);
+    if (!s || (cls && s.cls !== cls)) return;
+    (map[s.id] ||= {s, total:0, n:0}).total += r.marks;
+    map[s.id].n++;
+  });
+  const list = Object.values(map).map(x => ({...x, avg:Math.round(x.total / x.n * 10) / 10}));
+  list.sort((a, b) => a.s.cls.localeCompare(b.s.cls) || b.avg - a.avg);
+  list.forEach(x => x.pos = 1 + list.filter(y => y.s.cls === x.s.cls && y.avg > x.avg).length);
+  return list;
+}
+const summaryTable = list => table(['Student','Class','Subjects','Total','Average','Grade','Position','Remark'],
+  list.map(x => [esc(x.s.name), x.s.cls, x.n, x.total, x.avg + '%', `<span class="badge">${grade(x.avg)}</span>`, x.pos, x.avg >= db.settings.passMark ? 'Pass' : 'Fail']), 'No results yet.');
+const examNames = () => [...new Set(db.results.map(r => r.exam))];
+
+/* ================= Pages ================= */
+const views = {
+  dashboard() {
+    const today = db.attendance[isoDate()] ? [isoDate()] : Object.keys(db.attendance);
+    const t = tally(today);
+    const stats = [['students','users','c-blue',db.students.length,'Total Students'],['teachers','teacher','c-orange',db.teachers.length,'Total Teachers'],['courses','book','c-green',db.courses.length,'Total Courses'],['attendance','chart','c-purple',t.total ? Math.round(t.rate) + '%' : 'N/A','Attendance Rate']];
+    return `<section class="hero">
+      <svg class="art" viewBox="0 0 320 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <circle cx="270" cy="40" r="22" fill="#ffd66b"/><rect y="185" width="320" height="35" fill="#7ab867"/>
+        <rect x="55" y="85" width="250" height="105" fill="#f2dfc2"/><path d="M120 85l60-40 60 40z" fill="#b5543b"/>
+        <rect x="48" y="78" width="264" height="10" fill="#b5543b"/><circle cx="180" cy="70" r="9" fill="#fff"/>
+        <g fill="#3d6fb6">${[70,100,130,215,245,275].map(x => `<rect x="${x}" y="100" width="18" height="25"/><rect x="${x}" y="143" width="18" height="25"/>`).join('')}</g>
+        <rect x="165" y="140" width="30" height="50" fill="#6b3f2a"/><path d="M165 188h30l30 32h-90z" fill="#d8d3c8"/>
+        <g fill="#2f8a47"><circle cx="35" cy="160" r="27"/><circle cx="312" cy="172" r="20"/></g><rect x="32" y="180" width="6" height="18" fill="#6b3f2a"/>
+      </svg>
+      <div><h2>Welcome Back, <span>${esc(db.settings.userName)}!</span></h2><p>Manage students, courses, and more.</p>${btn('View Dashboard →','toStats')}</div>
+    </section>
+    <div class="stats" id="stats">${stats.map(s => `<button class="stat" data-act="go" data-id="${s[0]}"><span class="${s[2]}">${icon(s[1])}</span><strong>${s[3]}</strong><span class="label">${s[4]}</span></button>`).join('')}</div>
+    ${card('Recent Activity', actList(db.activities.slice(0,5)), '<button class="link" data-act="allActivity">View All →</button>', 'bell')}
+    ${card('Quick Actions', `<div class="quick">
+      <button class="c-blue" data-act="quickAdd" data-id="students">${icon('plus')}Add Student</button>
+      <button class="c-green" data-act="quickAdd" data-id="courses">${icon('book')}Add Course</button>
+      <button class="c-purple" data-act="go" data-id="timetable">${icon('cal')}View Schedule</button>
+      <button class="c-orange" data-act="go" data-id="reports">${icon('chart')}View Reports</button></div>`, '', 'bolt')}`;
+  },
+
+  students() {
+    return card('Students', `<div class="tools"><input id="q" placeholder="Search name, reg no, guardian or phone" value="${esc(ui.q)}"><select data-ui="cls">${opts([['','All classes'], ...CLASSES], ui.cls)}</select></div><div id="list">${studentList()}</div>`, btn('+ Add Student','add','students'));
+  },
+  teachers() {
+    return card('Teachers', `<div class="tools"><input id="q" placeholder="Search name, subject, email or phone" value="${esc(ui.q)}"></div><div id="list">${teacherList()}</div>`, btn('+ Add Teacher','add','teachers'));
+  },
+  courses() {
+    return card('Courses and Subjects', `<div class="tools"><input id="q" placeholder="Search course, code or teacher" value="${esc(ui.q)}"></div><div id="list">${courseList()}</div>`, btn('+ Add Course','add','courses'));
+  },
+
+  attendance() {
+    const list = db.students.filter(s => s.cls === ui.attCls).sort(byName);
+    const saved = db.attendance[ui.date] || {};
+    const cur = {...saved, ...ui.draft};
+    const count = k => list.filter(s => cur[s.id] === k).length;
+    const marked = count('P') + count('A') + count('L');
+    const ids = new Set(list.map(s => s.id));
+    const history = Object.keys(db.attendance).sort().reverse().map(d => [d, tally([d], ids)]).filter(h => h[1].total);
+    return card('Daily Attendance', `<div class="tools"><label>Date<input type="date" data-ui="date" max="${isoDate()}" value="${ui.date}"></label><label>Class<select data-ui="attCls">${opts(CLASSES, ui.attCls)}</select></label></div>
+      <p><b>Present:</b> ${count('P')} &nbsp; <b>Late:</b> ${count('L')} &nbsp; <b>Absent:</b> ${count('A')} &nbsp; <b>Unmarked:</b> ${list.length - marked} &nbsp; <b>Rate:</b> ${pct(count('P') + count('L'), marked)}%</p><br>
+      ${table(['Student','Status','Overall'], list.map(s => {
+        const o = tally(Object.keys(db.attendance), new Set([s.id]));
+        return [`${esc(s.name)}<br><small>${esc(s.reg)}</small>`, `<div class="att">${['P','A','L'].map(k => `<button class="${cur[s.id] === k ? 'on-'+k : ''}" data-act="mark" data-id="${s.id}:${k}" aria-label="${{P:'Present',A:'Absent',L:'Late'}[k]}">${k}</button>`).join('')}</div>`, o.total ? o.rate + '%' : '-'];
+      }), 'No students in this class.')}`,
+      `<div>${btn('All Present','allPresent','','light')} ${btn('Save Attendance','saveAtt')}</div>`)
+    + card(`Attendance History - ${ui.attCls}`, table(['Date','Present','Late','Absent','Rate',''], history.map(([d, t]) => [d, t.P, t.L, t.A, t.rate + '%', btn('Open','openDate',d,'light sm')])));
+  },
+
+  timetable() {
+    const list = db.timetable.filter(l => l.cls === ui.ttCls).sort((a, b) => a.start.localeCompare(b.start));
+    return card('Weekly Timetable', `<div class="tools no-print"><select data-ui="ttCls">${opts(CLASSES, ui.ttCls)}</select></div>
+      <div class="week">${DAYS.map(d => `<div class="day"><h4>${d}</h4>${list.filter(l => l.day === d).map(l => `<div class="lesson"><small>${l.start} - ${l.end}</small><br><b>${esc(nameOf('courses', l.courseId))}</b><br>${esc(nameOf('teachers', l.teacherId))}<br>${rowBtns('timetable', l.id)}</div>`).join('') || '<p class="empty">No lessons</p>'}</div>`).join('')}</div>`,
+      btn('+ Add Lesson','add','timetable'));
+  },
+
+  exams() {
+    const names = examNames();
+    if (!names.includes(ui.exam)) ui.exam = names[0] || '';
+    return card('Examination Marks', `<div class="tools"><select data-ui="exam">${names.length ? opts(names, ui.exam) : '<option value="">No exams yet</option>'}</select><input id="q" placeholder="Search student, reg no or subject" value="${esc(ui.q)}"></div><div id="list">${resultList()}</div>`, btn('+ Enter Marks','add','results'));
+  },
+
+  reports() {
+    const type = ui.report, cls = ui.rCls;
+    const students = db.students.filter(s => !cls || s.cls === cls).sort((a, b) => a.cls.localeCompare(b.cls) || byName(a, b));
+    let title, body, extra = '';
+    if (type === 'students') {
+      title = 'Student Report';
+      body = `<p>Total students: <b>${students.length}</b></p>` + table(['Reg No','Name','Gender','Age','Class','Guardian','Guardian Phone'], students.map(s => [s.reg, esc(s.name), s.gender, s.age, s.cls, esc(s.guardian), esc(s.gphone)]));
+    } else if (type === 'attendance') {
+      title = 'Attendance Report';
+      const dates = Object.keys(db.attendance).filter(d => (!ui.from || d >= ui.from) && (!ui.to || d <= ui.to));
+      extra = `<label>From<input type="date" data-ui="from" value="${ui.from}"></label><label>To<input type="date" data-ui="to" value="${ui.to}"></label>`;
+      const all = tally(dates, new Set(students.map(s => s.id)));
+      body = `<p>Days recorded: <b>${dates.length}</b> | Overall attendance: <b>${all.total ? all.rate + '%' : 'N/A'}</b></p>` + table(['Reg No','Name','Class','Present','Late','Absent','Rate'], students.map(s => {
+        const t = tally(dates, new Set([s.id]));
+        return [s.reg, esc(s.name), s.cls, t.P, t.L, t.A, t.total ? t.rate + '%' : '-'];
+      }));
+    } else {
+      title = 'Examination Report';
+      const names = examNames();
+      if (!names.includes(ui.exam)) ui.exam = names[0] || '';
+      extra = `<label>Exam<select data-ui="exam">${opts(names, ui.exam)}</select></label>`;
+      body = `<p>Exam: <b>${esc(ui.exam || 'None')}</b> | Pass mark: <b>${db.settings.passMark}%</b></p>` + summaryTable(summaries(ui.exam, cls));
+    }
+    const s = db.settings;
+    return `<div class="card no-print"><div class="tools"><label>Report<select data-ui="report">${opts([['students','Students'],['attendance','Attendance'],['exams','Examinations']], type)}</select></label><label>Class<select data-ui="rCls">${opts([['','All classes'], ...CLASSES], cls)}</select></label>${extra}</div>${btn('Print Report','print')} ${btn('Download CSV','csv','','light')}</div>
+      <section class="card" id="report"><div class="print-head"><h2>${esc(s.school)}</h2><p>${esc(s.address)} | ${esc(s.phone)} | ${esc(s.email)}</p><p>Printed ${new Date().toLocaleDateString()}</p></div><div class="head"><h3>${title}${cls ? ' - ' + cls : ''}</h3></div>${body}</section>`;
+  },
+
+  settings() {
+    const s = db.settings;
+    const f = (name, label, type = 'text', extra = '') => `<label>${label}<input name="${name}" type="${type}" value="${esc(s[name])}" ${extra}></label>`;
+    const form = (title, fields) => card(title, `<form class="settings"><div class="fields">${fields}</div><button class="btn" type="submit">Save</button></form>`);
+    return form('School Information', f('school','School name','text','required') + f('motto','Motto') + f('phone','Phone','tel','required') + f('email','Email','email','required') + f('address','Address'))
+      + form('Profile Settings', f('userName','Your name','text','required') + f('role','Role','text','required'))
+      + form('Application Preferences', f('pageSize','Students per page','number','min="5" max="100" required') + f('passMark','Pass mark (%)','number','min="0" max="100" required'))
+      + form('Social Media Links', ['facebook','twitter','linkedin','youtube'].map(k => f(k, k[0].toUpperCase() + k.slice(1) + ' link','url','placeholder="https://"')).join(''))
+      + card('Data and Backup', `<p>Data is stored only in this browser. Download a backup regularly.</p><br>${btn('Download Backup','export')} ${btn('Restore Backup','import','','light')} ${btn('Load Sample Data','reset','','light')} ${btn('Erase All Records','erase','','red')}`);
+  }
+};
+
+/* ================= Searchable lists ================= */
+const matches = (...vals) => vals.join(' ').toLowerCase().includes(ui.q.trim().toLowerCase());
+function studentList() {
+  const list = db.students.filter(s => (!ui.cls || s.cls === ui.cls) && matches(s.name, s.reg, s.guardian, s.phone, s.gphone));
+  const size = Number(db.settings.pageSize) || 15;
+  const pages = Math.max(1, Math.ceil(list.length / size));
+  ui.pageNo = Math.min(Math.max(1, ui.pageNo), pages);
+  return table(['Reg No','Name','Gender','Age','Class','Phone','Parent/Guardian','Guardian Phone','Actions'],
+    list.slice((ui.pageNo-1)*size, ui.pageNo*size).map(s => [esc(s.reg), esc(s.name), s.gender, s.age, s.cls, esc(s.phone), esc(s.guardian), esc(s.gphone), rowBtns('students', s.id)]))
+    + `<div class="pager">${btn('← Previous','page','-1','light sm')}<span>Page ${ui.pageNo} of ${pages} (${list.length} students)</span>${btn('Next →','page','1','light sm')}</div>`;
+}
+function teacherList() {
+  const subj = id => db.courses.filter(c => c.teacherId === id).map(c => c.name).join(', ') || 'None';
+  return table(['Name','Subjects','Email','Phone','Qualification','Actions'],
+    db.teachers.filter(t => matches(t.name, t.email, t.phone, subj(t.id))).map(t => [esc(t.name), esc(subj(t.id)), esc(t.email), esc(t.phone), esc(t.qualification), rowBtns('teachers', t.id)]));
+}
+function courseList() {
+  const list = db.courses.filter(c => matches(c.name, c.code, nameOf('teachers', c.teacherId)));
+  return list.length ? `<div class="grid">${list.map(c => `<div class="course"><span class="badge">${esc(c.code)}</span><h4>${esc(c.name)}</h4><p>${esc(c.description)}</p><p><b>Teacher:</b> ${esc(nameOf('teachers', c.teacherId))}</p>${rowBtns('courses', c.id)}</div>`).join('')}</div>` : '<p class="empty">No courses found.</p>';
+}
+function resultList() {
+  const rows = db.results.filter(r => r.exam === ui.exam).map(r => ({r, s:find('students', r.studentId)}))
+    .filter(x => x.s && matches(x.s.name, x.s.reg, nameOf('courses', x.r.courseId)));
+  const shown = new Set(rows.map(x => x.s.id));
+  return table(['Reg No','Student','Class','Subject','Marks','Grade','Actions'], rows.map(({r, s}) => [esc(s.reg), esc(s.name), s.cls, esc(nameOf('courses', r.courseId)), r.marks, `<span class="badge">${grade(r.marks)}</span>`, rowBtns('results', r.id)]))
+    + '<br><h3>Results Summary</h3><br>' + summaryTable(summaries(ui.exam).filter(x => shown.has(x.s.id)));
+}
+const lists = {students:studentList, teachers:teacherList, courses:courseList, exams:resultList};
+
+/* ================= Forms ================= */
+/* Field format: [name, label, type, options, required] */
+const teacherOpts = () => [['','Unassigned'], ...[...db.teachers].sort(byName).map(t => [t.id, t.name])];
+const courseOpts = () => db.courses.map(c => [c.id, `${c.code} - ${c.name}`]);
+const forms = {
+  students:{label:'Student', fields:() => [['reg','Registration number','text',null,true],['name','Full name','text',null,true],['gender','Gender','select',['Female','Male'],true],['age','Age','number',{min:3,max:30},true],['cls','Class','select',CLASSES,true],['phone','Student phone','tel'],['guardian','Parent/Guardian name','text',null,true],['gphone','Parent/Guardian phone','tel',null,true]]},
+  teachers:{label:'Teacher', fields:() => [['name','Full name','text',null,true],['email','Email','email',null,true],['phone','Phone','tel',null,true],['qualification','Qualification','text'],['subjects','Subjects (select one or more)','multi',courseOpts()]]},
+  courses:{label:'Course', fields:() => [['code','Course code','text',null,true],['name','Subject name','text',null,true],['teacherId','Teacher','select',teacherOpts()],['description','Description','textarea']]},
+  timetable:{label:'Lesson', fields:() => [['cls','Class','select',CLASSES,true],['day','Day','select',DAYS,true],['start','Start time','time',null,true],['end','End time','time',null,true],['courseId','Subject','select',courseOpts(),true],['teacherId','Teacher','select',teacherOpts(),true]]},
+  results:{label:'Result', fields:() => [['exam','Exam name','text',null,true],['studentId','Student','select',[...db.students].sort(byName).map(s => [s.id, `${s.name} (${s.reg}, ${s.cls})`]),true],['courseId','Subject','select',courseOpts(),true],['marks','Marks (out of 100)','number',{min:0,max:100},true]]}
+};
+
+function openModal(html) { $('#box').innerHTML = html; $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); $('#box').innerHTML = ''; }
+function confirmBox(msg, onYes) {
+  openModal(`<h3>Please confirm</h3><br><p>${esc(msg)}</p><br><div class="actions">${btn('Cancel','close','','light')}<button class="btn red" id="yes">Yes, continue</button></div>`);
+  $('#yes').onclick = () => { closeModal(); onYes(); };
+}
+
+function openForm(type, id) {
+  if (type === 'timetable' && !db.courses.length) return toast('Add a course first.', true);
+  if (type === 'timetable' && !db.teachers.length) return toast('Add a teacher first.', true);
+  if (type === 'results' && (!db.students.length || !db.courses.length)) return toast('Add students and courses first.', true);
+  const item = id ? find(type, id) : null;
+  const v = {...item};
+  if (!item) {
+    if (type === 'students') {
+      let n = db.students.length + 1, reg;
+      do { reg = 'EDU' + String(n++).padStart(4,'0'); } while (db.students.some(s => s.reg === reg));
+      Object.assign(v, {reg, cls:ui.cls || 'Grade 1'});
+    }
+    if (type === 'timetable') { v.cls = ui.ttCls; v.courseId = db.courses[0].id; v.teacherId = db.courses[0].teacherId; }
+    if (type === 'results') v.exam = ui.exam;
+  }
+  if (type === 'teachers') v.subjects = item ? db.courses.filter(c => c.teacherId === item.id).map(c => c.id) : [];
+  const html = forms[type].fields().map(([n, label, t, o, req]) => {
+    const r = req ? 'required' : '';
+    if (t === 'select') return `<label>${label}<select name="${n}" ${r}>${opts(o, v[n])}</select></label>`;
+    if (t === 'multi') return `<label>${label}<select name="${n}" multiple size="5">${o.map(([val, text]) => `<option value="${val}" ${v.subjects.includes(val) ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></label>`;
+    if (t === 'textarea') return `<label>${label}<textarea name="${n}">${esc(v[n])}</textarea></label>`;
+    return `<label>${label}<input name="${n}" type="${t}" value="${esc(v[n])}" ${o ? `min="${o.min}" max="${o.max}"` : 'maxlength="80"'} ${t === 'number' ? 'step="1"' : ''} ${r}></label>`;
+  }).join('');
+  openModal(`<h3>${item ? 'Edit' : 'Add'} ${forms[type].label}</h3><br><form id="itemForm" data-type="${type}" data-id="${item ? item.id : ''}"><div class="fields">${html}</div><div class="actions">${btn('Cancel','close','','light')}<button type="submit" class="btn">Save</button></div></form>`);
+}
+
+/* Returns an error message, or empty string when valid */
+function validate(type, d, id) {
+  for (const [n, label, t, , req] of forms[type].fields()) if (req && t !== 'multi' && !String(d[n] ?? '').trim()) return label + ' is required.';
+  for (const k of ['phone','gphone']) if (d[k] && !/^\+?[\d\s-]{7,17}$/.test(d[k])) return 'Enter a valid phone number.';
+  const others = db[type].filter(x => x.id !== id);
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  if (type === 'students' && others.some(x => same(x.reg, d.reg))) return 'That registration number already exists.';
+  if (type === 'courses' && others.some(x => same(x.code, d.code))) return 'That course code already exists.';
+  if (type === 'results' && others.some(x => x.studentId === d.studentId && x.courseId === d.courseId && same(x.exam, d.exam))) return 'Marks for this student, subject and exam already exist.';
+  if (type === 'timetable') {
+    if (d.end <= d.start) return 'End time must be after start time.';
+    const clash = others.find(x => x.day === d.day && d.start < x.end && d.end > x.start && (x.cls === d.cls || x.teacherId === d.teacherId));
+    if (clash) return clash.cls === d.cls ? 'This class already has a lesson at that time.' : 'This teacher is busy with ' + clash.cls + ' at that time.';
+  }
+  return '';
+}
+
+function submitItem(form) {
+  const type = form.dataset.type, id = form.dataset.id, fd = new FormData(form);
+  const d = {};
+  fd.forEach((val, k) => { if (k !== 'subjects') d[k] = val.trim(); });
+  const error = validate(type, d, id);
+  if (error) return toast(error, true);
+  if ('age' in d) d.age = Number(d.age);
+  if ('marks' in d) d.marks = Number(d.marks);
+  let item = id ? find(type, id) : null;
+  if (item) Object.assign(item, d);
+  else { item = {id:uid(), ...d}; db[type].push(item); }
+  if (type === 'teachers') {
+    const chosen = fd.getAll('subjects');
+    db.courses.forEach(c => {
+      if (chosen.includes(c.id)) c.teacherId = item.id;
+      else if (c.teacherId === item.id) c.teacherId = '';
+    });
+  }
+  const name = type === 'results' ? nameOf('students', d.studentId) : type === 'timetable' ? `${d.cls} ${d.day}` : d.name;
+  log(`${forms[type].label} ${id ? 'updated' : 'added'}: ${name}`, {students:'users',teachers:'teacher',courses:'book',timetable:'cal',results:'exam'}[type]);
+  if (type === 'results') ui.exam = d.exam;
+  if (type === 'timetable') ui.ttCls = d.cls;
+  const ok = save();
+  closeModal();
+  render();
+  if (ok) toast('Saved successfully.');
+}
+
+/* Delete a record and clean up anything linked to it */
+function removeItem(type, id) {
+  db[type] = db[type].filter(x => x.id !== id);
+  if (type === 'students') {
+    db.results = db.results.filter(r => r.studentId !== id);
+    Object.keys(db.attendance).forEach(d => {
+      delete db.attendance[d][id];
+      if (!Object.keys(db.attendance[d]).length) delete db.attendance[d];
+    });
+    delete ui.draft[id];
+  }
+  if (type === 'teachers') [...db.courses, ...db.timetable].forEach(x => { if (x.teacherId === id) x.teacherId = ''; });
+  if (type === 'courses') {
+    db.timetable = db.timetable.filter(l => l.courseId !== id);
+    db.results = db.results.filter(r => r.courseId !== id);
+  }
+  log(forms[type].label + ' deleted', 'bell');
+  const ok = save();
+  render();
+  if (ok) toast('Deleted.');
+}
+
+/* ================= Rendering ================= */
+function render() {
+  const s = db.settings;
+  $('#view').innerHTML = views[ui.page]();
+  $('#title').textContent = PAGES.find(p => p[0] === ui.page)[1];
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.id === ui.page));
+  $('#uName').textContent = s.userName;
+  $('#uRole').textContent = s.role;
+  $('#avatar').textContent = s.userName.trim().slice(0,1).toUpperCase();
+  $('#footer').innerHTML = `<div class="brand">${icon('cap')}RonaldFX academy</div><p>${esc(s.school)}</p><small>${esc(s.motto)}</small><div>${[['facebook','f'],['twitter','X'],['linkedin','in'],['youtube','▶']].map(([k, t]) => `<button data-act="social" data-id="${k}" aria-label="${k}">${t}</button>`).join('')}</div>`;
+}
+function go(page) {
+  if (ui.page === 'attendance' && page !== 'attendance') ui.draft = {};
+  Object.assign(ui, {page, q:'', pageNo:1});
+  document.body.classList.remove('open');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function download(name, text, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:mime}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ================= Button actions ================= */
+const actions = {
+  go,
+  menu:() => document.body.classList.toggle('open'),
+  closeMenu:() => document.body.classList.remove('open'),
+  toStats:() => $('#stats').scrollIntoView({behavior:'smooth', block:'center'}),
+  close:closeModal,
+  allActivity:() => openModal(`<h3>All Activity</h3>${actList(db.activities)}<br><div class="actions">${btn('Close','close')}</div>`),
+  quickAdd:type => { go(type); openForm(type); },
+  add:type => openForm(type),
+  edit:key => openForm(...key.split(':')),
+  del:key => {
+    const [type, id] = key.split(':');
+    const extra = {students:' Their attendance and results will also be removed.', courses:' Its lessons and results will also be removed.', teachers:' Their subjects will become unassigned.'}[type] || '';
+    confirmBox(`Delete this ${forms[type].label.toLowerCase()}?${extra}`, () => removeItem(type, id));
+  },
+  page:step => { ui.pageNo += Number(step); $('#list').innerHTML = studentList(); },
+  mark:key => {
+    const [id, status] = key.split(':');
+    ui.draft[id] = status;
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  },
+  allPresent:() => { db.students.filter(s => s.cls === ui.attCls).forEach(s => ui.draft[s.id] = 'P'); render(); },
+  saveAtt:() => {
+    if (!ui.date || ui.date > isoDate()) return toast('Choose today or an earlier date.', true);
+    const list = db.students.filter(s => s.cls === ui.attCls);
+    const cur = {...db.attendance[ui.date], ...ui.draft};
+    if (!list.length) return toast('No students in this class.', true);
+    const missing = list.filter(s => !cur[s.id]).length;
+    if (missing) return toast(`Mark all students first (${missing} left).`, true);
+    db.attendance[ui.date] = cur;
+    ui.draft = {};
+    log(`Attendance saved: ${ui.attCls}, ${ui.date}`, 'check');
+    const ok = save();
+    render();
+    if (ok) toast('Attendance saved.');
+  },
+  openDate:d => { ui.date = d; ui.draft = {}; render(); window.scrollTo(0, 0); },
+  print:() => window.print(),
+  csv:() => {
+    const rows = [...document.querySelectorAll('#report tr')].map(tr => [...tr.children].map(c => {
+      let t = c.textContent;
+      if (/^[=+\-@]/.test(t) && t !== '-') t = "'" + t; /* stop spreadsheet formulas */
+      return '"' + t.replace(/"/g, '""') + '"';
+    }).join(','));
+    if (!rows.length) return toast('Nothing to download.', true);
+    download(`edumanage-${ui.report}-report.csv`, rows.join('\n'), 'text/csv');
+    toast('CSV download started.');
+  },
+  export:() => { download(`edumanage-backup-${isoDate()}.json`, JSON.stringify(db), 'application/json'); toast('Backup download started.'); },
+  import:() => $('#importFile').click(),
+  reset:() => confirmBox('Replace ALL current data with sample data?', () => { db = seed(); const ok = save(); go('dashboard'); if (ok) toast('Sample data loaded.'); }),
+  erase:() => confirmBox('Erase ALL students, teachers, courses, attendance, timetable and results? This cannot be undone.', () => {
+    db = {students:[], teachers:[], courses:[], attendance:{}, timetable:[], results:[], activities:[], settings:db.settings};
+    const ok = save(); go('dashboard'); if (ok) toast('All records erased.');
+  }),
+  social:key => {
+    const url = db.settings[key];
+    if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
+    else toast(`Add your ${key} link in Settings.`, true);
+  }
+};
+
+/* ================= Events ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el) actions[el.dataset.act](el.dataset.id);
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  ui.q = e.target.value;
+  ui.pageNo = 1;
+  $('#list').innerHTML = lists[ui.page]();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.ui) {
+    ui[t.dataset.ui] = t.value;
+    if (t.dataset.ui === 'date') ui.draft = {};
+    if (t.dataset.ui === 'date' && (!t.value || t.value > isoDate())) ui.date = isoDate();
+    ui.pageNo = 1;
+    render();
+  }
+  /* Picking a subject in the timetable form selects its teacher */
+  if (t.name === 'courseId' && t.form?.dataset.type === 'timetable') t.form.elements.teacherId.value = find('courses', t.value).teacherId;
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'itemForm') return submitItem(e.target);
+  if (e.target.classList.contains('settings')) {
+    const d = Object.fromEntries(new FormData(e.target));
+    for (const k in d) d[k] = d[k].trim();
+    if (['school','userName','role','phone'].some(k => k in d && !d[k])) return toast('Please fill all required fields.', true);
+    Object.assign(db.settings, d);
+    const ok = save();
+    render();
+    if (ok) toast('Settings saved.');
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); document.body.classList.remove('open'); } });
+$('#importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); } catch (err) {}
+    if (!validData(data)) return toast('That is not an EduManage backup file.', true);
+    /* IDs are used inside HTML attributes, so reject unsafe ones */
+    const records = ['students','teachers','courses','timetable','results'].flatMap(k => data[k]);
+    if (!records.every(r => /^[\w-]+$/.test(r.id))) return toast('Backup file contains invalid records.', true);
+    confirmBox('Replace current data with this backup? Only restore files you created.', () => { db = data; const ok = save(); go('dashboard'); if (ok) toast('Backup restored.'); });
+  };
+  reader.readAsText(file);
+});
+
+/* ================= Start ================= */
+$('#sideBrand').innerHTML = $('#topBrand').innerHTML = icon('cap') + 'RonaldFx';
+$('#menuBtn').innerHTML = icon('menu');
+$('#nav').innerHTML = PAGES.map(([id, label, ic]) => `<button data-act="go" data-id="${id}">${icon(ic)}${label}</button>`).join('');
+render();
+save();
+</script>
+</body>
+</html>
